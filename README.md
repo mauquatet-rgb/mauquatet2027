@@ -67,3 +67,24 @@ xuất bản tại `https://TEN-CUA-ANH.github.io/nha-tet/`.
 - URL Web App ai biết cũng mở được, nhưng **chỉ đọc sản phẩm/thông tin shop và tạo đơn**;
   mọi thao tác sửa/xoá đều cần token đăng nhập 30 ngày.
 - Mật khẩu lưu trong Script properties, không nằm trong code và không lộ ra frontend.
+
+## Mới (12/2026): trang "Tất cả sản phẩm" cho kho vài trăm món
+
+Trước đây toàn bộ sản phẩm bị nhét vào trang chủ, mobile 1 card = 1 dòng → khách lướt 500 món rất mỏi.
+Nay đã tách ra trang riêng, mở bằng nút **Xem tất cả sản phẩm** (địa chỉ `#san-pham`).
+
+Đã thêm:
+
+- **Lưới 2 cột trên mobile**, 3 cột tablet, 5 cột desktop (`.grid-products`)
+- **Thẻ gọn**: ảnh 1:1, tên tối đa 2 dòng, mô tả ẩn trên mobile, nút "+" tròn nằm trên ảnh
+- **Lọc theo ngân sách** (Dưới 500k / 500k–1tr / 1–2tr / 2–5tr / Trên 5tr) — tính trực tiếp từ cột `price`,
+  không cần thêm cột nào vào Google Sheet
+- **Lọc theo danh mục**: chip tự sinh từ dữ liệu thật, danh mục lạ trong Sheet vẫn hiện đúng tên
+- **Sắp xếp**: Nổi bật / Bán chạy / Giá thấp→cao / Giá cao→thấp / Mới nhất
+- **Phân trang "Xem thêm"** 24 món mỗi lần → không render 500 card cùng lúc, mobile không còn giật
+- **Bộ sưu tập bán hàng** (Giỏ quà biếu sếp dưới 1 triệu, Set quà doanh nghiệp, Trang trí Tết nhà phố…)
+  tự tính từ danh mục + giá + tên, bộ nào không có món thì tự ẩn
+- Trang chủ chỉ hiện **12 món nổi bật** + nút sang trang đầy đủ
+
+Muốn đổi nhóm ngân sách / thêm bộ sưu tập: sửa `src/lib/catalog.ts` (2 mảng `BUDGETS`, `COLLECTIONS`).
+Số món mỗi lần "Xem thêm": sửa `PAGE_SIZE` trong cùng file.

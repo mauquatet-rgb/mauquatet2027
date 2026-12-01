@@ -1,4 +1,4 @@
-import { Plus, Star } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { imageOf, vnd, type Product } from '../lib/api';
 
 type Props = {
@@ -7,74 +7,78 @@ type Props = {
   onOpen: (p: Product) => void;
 };
 
+/**
+ * Thẻ sản phẩm gọn — hiển thị 2 cột trên mobile.
+ * - Ảnh vuông 1:1, nút "+" tròn nằm góc ảnh (không chiếm thêm 1 dòng)
+ * - Tên tối đa 2 dòng, mô tả ẩn trên mobile
+ * - content-visibility để trình duyệt bỏ qua thẻ ngoài màn hình
+ */
 export function ProductCard({ product, onAdd, onOpen }: Props) {
   return (
-    <article className="paper-card overflow-hidden flex flex-col">
-      <button onClick={() => onOpen(product)} className="relative block w-full text-left">
-        <div className="relative w-full overflow-hidden" style={{ aspectRatio: '1 / 1', background: 'var(--paper-2)' }}>
-          <img
-            src={imageOf(product)}
-            alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-            style={{ maxWidth: '100%' }}
-          />
-        </div>
+    <article className="paper-card product-card overflow-hidden flex flex-col">
+      <div className="relative">
+        <button onClick={() => onOpen(product)} className="block w-full text-left" aria-label={product.name}>
+          <div className="relative w-full overflow-hidden" style={{ aspectRatio: '1 / 1', background: 'var(--paper-2)' }}>
+            <img
+              src={imageOf(product)}
+              alt={product.name}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              style={{ maxWidth: '100%' }}
+            />
+          </div>
+        </button>
+
         {product.badge ? (
           <span
-            className="absolute top-3 left-3 rounded-full text-white font-semibold"
+            className="absolute top-2 left-2 rounded-full text-white font-semibold pointer-events-none"
             style={{
               background: 'var(--gradient-crimson)',
-              fontSize: '0.7rem',
-              padding: '0.25rem 0.7rem',
-              letterSpacing: '0.04em',
+              fontSize: '0.62rem',
+              padding: '0.18rem 0.5rem',
+              letterSpacing: '0.03em',
+              boxShadow: '0 4px 10px rgba(140,20,20,.25)',
             }}
           >
             {product.badge}
           </span>
         ) : null}
-      </button>
 
-      <div className="flex flex-col gap-2 p-4 grow">
-        <h3 className="font-title font-semibold leading-snug" style={{ fontSize: 'clamp(1rem,2.6vw,1.15rem)' }}>
+        <button
+          onClick={() => onAdd(product)}
+          aria-label={`Thêm ${product.name} vào giỏ`}
+          title="Thêm vào giỏ"
+          className="product-add absolute rounded-full grid place-items-center text-white transition-transform active:scale-90"
+          style={{
+            right: 8,
+            bottom: 8,
+            width: 32,
+            height: 32,
+            background: 'var(--gradient-crimson)',
+            boxShadow: '0 6px 16px rgba(198,40,40,.32)',
+          }}
+        >
+          <Plus size={16} />
+        </button>
+      </div>
+
+      <div className="product-body grow flex flex-col gap-1">
+        <h3 className="product-name font-title font-semibold line-clamp-2" style={{ lineHeight: 1.35 }}>
           {product.name}
         </h3>
-        <p className="text-ink-soft line-clamp-2" style={{ fontSize: 'var(--fs-small)', lineHeight: 1.5 }}>
+        <p className="product-desc text-ink-soft line-clamp-2 hidden sm:block" style={{ fontSize: 'var(--fs-small)', lineHeight: 1.5 }}>
           {product.description}
         </p>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <div className="min-w-0">
-            <div className="font-semibold text-crimson" style={{ fontSize: 'clamp(1.05rem,3vw,1.25rem)' }}>
-              {vnd(product.price)}
-            </div>
-            {product.oldPrice ? (
-              <div className="text-ink-faint line-through" style={{ fontSize: '0.8rem' }}>
-                {vnd(product.oldPrice)}
-              </div>
-            ) : null}
-          </div>
-          <button
-            onClick={() => onAdd(product)}
-            className="inline-flex items-center gap-1.5 rounded-full text-white font-semibold shrink-0"
-            style={{
-              background: 'var(--gradient-crimson)',
-              padding: '0.5rem 0.85rem',
-              fontSize: '0.8rem',
-              boxShadow: '0 6px 16px rgba(198,40,40,.22)',
-            }}
-          >
-            <Plus size={14} /> Thêm
-          </button>
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
+          <span className="font-semibold text-crimson product-price">{vnd(product.price)}</span>
+          {product.oldPrice ? (
+            <span className="text-ink-faint line-through" style={{ fontSize: '0.72rem' }}>
+              {vnd(product.oldPrice)}
+            </span>
+          ) : null}
         </div>
       </div>
     </article>
-  );
-}
-
-export function RatingPill() {
-  return (
-    <span className="inline-flex items-center gap-1 text-gold-deep" style={{ fontSize: 'var(--fs-small)' }}>
-      <Star size={13} fill="currentColor" /> 4.9
-    </span>
   );
 }

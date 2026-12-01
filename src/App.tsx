@@ -6,12 +6,21 @@ import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { Admin } from './components/Admin';
 import { ProductQuickView } from './components/ProductQuickView';
+import { ProductExplorer } from './components/ProductExplorer';
 import {
   DEFAULT_PRODUCTS, DEFAULT_SETTINGS, fetchProducts, fetchSettings, imageOf,
   type CartLine, type Product, type Settings,
 } from './lib/api';
 
 const CART_KEY = 'nt_cart';
+
+/** Đọc route từ hash: #admin → quản trị, #san-pham → trang tất cả sản phẩm */
+function readRoute(): 'shop' | 'catalog' | 'admin' {
+  const h = window.location.hash;
+  if (h.startsWith('#admin')) return 'admin';
+  if (h.startsWith('#san-pham')) return 'catalog';
+  return 'shop';
+}
 
 function loadCart(): CartLine[] {
   try {
@@ -28,11 +37,9 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
   const [cart, setCart] = useState<CartLine[]>(loadCart);
   const [cartOpen, setCartOpen] = useState(false);
-  const [filter, setFilter] = useState('all');
   const [quick, setQuick] = useState<Product | null>(null);
-  const [route, setRoute] = useState<'shop' | 'admin'>(
-    window.location.hash.startsWith('#admin') ? 'admin' : 'shop'
-  );
+  const [route, setRoute] = useState<'shop' | 'catalog' | 'admin'>(readRoute);
+  const [catalog, setCatalog] = useState<{ cat: string; collection: string | null }>({ cat: 'all', collection: null });
 
   useEffect(() => {
     fetchSettings().then(setSettings);
@@ -44,7 +51,7 @@ export default function App() {
   }, [cart]);
 
   useEffect(() => {
-    const onHash = () => setRoute(window.location.hash.startsWith('#admin') ? 'admin' : 'shop');
+    const onHash = () => setRoute(readRoute());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -53,6 +60,20 @@ export default function App() {
     window.location.hash = '#admin';
     setRoute('admin');
     window.scrollTo({ top: 0 });
+  };
+
+  const goShop = () => {
+    window.location.hash = '';
+    setRoute('shop');
+    window.scrollTo({ top: 0 });
+  };
+
+  /** Mở trang "Tất cả sản phẩm", có thể kèm danh mục hoặc bộ sưu tập */
+  const openCatalog = (cat = 'all', collection: string | null = null) => {
+    setCatalog({ cat, collection });
+    window.location.hash = '#san-pham';
+    setRoute('catalog');
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const addToCart = useCallback((p: Product) => {
@@ -74,47 +95,66 @@ export default function App() {
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   const onNav = (target: string) => {
-    if (route !== 'shop') {
-      window.location.hash = '';
-      setRoute('shop');
-      setTimeout(() => onNav(target), 60);
-      return;
-    }
     if (['gio-qua', 'trang-tri', 'qua-tang'].includes(target)) {
-      setFilter(target);
-      const el = document.getElementById('san-pham');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openCatalog(target);
       return;
     }
     if (target === 'home') {
+      if (route !== 'shop') {
+        goShop();
+        return;
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (target === 'lien-he') {
-      const el = document.getElementById('lien-he');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (route !== 'shop') {
+        goShop();
+        setTimeout(() => document.getElementById('lien-he')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        return;
+      }
+      document.getElementById('lien-he')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
+    }
+    if (target === 'san-pham' || target === 'all') {
+      openCatalog('all');
     }
   };
 
   if (route === 'admin') {
-    return <Admin onExit={() => { window.location.hash = ''; setRoute('shop'); }} />;
+    return <Admin onExit={goShop} />;
   }
 
   return (
     <div className="min-h-screen">
-      <ShopHeader settings={settings} cartCount={cartCount} onCartOpen={() => setCartOpen(true)} onNav={onNav} />
-
-      <Home
+      <ShopHeader
         settings={settings}
-        products={products}
-        onAdd={addToCart}
-        onOpen={setQuick}
+        cartCount={cartCount}
+        onCartOpen={() => setCartOpen(true)}
         onNav={onNav}
-        onOpenCart={() => setCartOpen(true)}
-        filter={filter}
-        setFilter={setFilter}
       />
+
+      {route === 'catalog' ? (
+        <ProductExplorer
+          key={`${catalog.cat}-${catalog.collection ?? 'none'}-${products.length}`}
+          products={products}
+          onAdd={addToCart}
+          onOpen={setQuick}
+          onHome={goShop}
+          initialCat={catalog.cat}
+          initialCollection={catalog.collection}
+        />
+      ) : (
+        <Home
+          settings={settings}
+          products={products}
+          onAdd={addToCart}
+          onOpen={setQuick}
+          onNav={onNav}
+          onOpenCart={() => setCartOpen(true)}
+          onCatalog={openCatalog}
+        />
+      )}
 
       <Footer settings={settings} onAdmin={goAdmin} />
 

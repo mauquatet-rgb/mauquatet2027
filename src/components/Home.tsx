@@ -1,12 +1,12 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, Sparkles, Truck, ShieldCheck, Gift, Phone, MapPin,
-  MessageCircle, Globe, Clock, Search, Star, Package,
+  MessageCircle, Globe, Clock, Star, Package,
 } from 'lucide-react';
 import { Section, Grid } from './layout/Section';
 import { ProductCard } from './ProductCard';
-import { assetUrl, CATEGORIES, vnd, type Product, type Settings } from '../lib/api';
+import { assetUrl, vnd, type Product, type Settings } from '../lib/api';
+import { featuredProducts } from '../lib/catalog';
 
 type Props = {
   settings: Settings;
@@ -15,18 +15,12 @@ type Props = {
   onOpen: (p: Product) => void;
   onNav: (t: string) => void;
   onOpenCart: () => void;
-  filter: string;
-  setFilter: (v: string) => void;
+  /** Mở trang "Tất cả sản phẩm" (có thể kèm danh mục) */
+  onCatalog: (cat?: string) => void;
 };
 
-export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, filter, setFilter }: Props) {
-  const [q, setQ] = useState('');
-
-  const list = products.filter(
-    (p) =>
-      (filter === 'all' || p.category === filter) &&
-      (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()))
-  );
+export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, onCatalog }: Props) {
+  const featured = featuredProducts(products, 12);
 
   return (
     <main>
@@ -76,7 +70,7 @@ export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, fil
               transition={{ duration: 0.6, delay: 0.18 }}
               className="flex flex-wrap gap-3 mt-6"
             >
-              <button className="btn-primary" onClick={() => onNav('gio-qua')}>
+              <button className="btn-primary" onClick={() => onCatalog('gio-qua')}>
                 Xem giỏ quà <ArrowRight size={16} />
               </button>
               <button className="btn-ghost" onClick={onOpenCart}>
@@ -154,7 +148,7 @@ export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, fil
             <span className="eyebrow"><Package size={14} /> Danh mục</span>
             <h2 className="fs-display font-title mt-2">Chọn theo cách anh cần</h2>
           </div>
-          <button className="btn-ghost" onClick={() => onNav('gio-qua')}>
+          <button className="btn-ghost" onClick={() => onCatalog('all')}>
             Tất cả sản phẩm <ArrowRight size={15} />
           </button>
         </div>
@@ -190,68 +184,40 @@ export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, fil
         </Grid>
       </Section>
 
-      {/* ───────── PRODUCTS ───────── */}
-      <Section className="pt-0" id="san-pham">
+      {/* ───────── SẢN PHẨM NỔI BẬT ───────── */}
+      <Section className="pt-0" id="noi-bat">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
             <span className="eyebrow"><Star size={14} /> Sản phẩm</span>
             <h2 className="fs-display font-title mt-2">Đang được chọn nhiều</h2>
           </div>
-          <div className="relative w-full sm:w-auto">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm giỏ quà, bao lì xì…"
-              className="input-field pl-9"
-              style={{ width: 'min(100%, 300px)' }}
-            />
-          </div>
+          <button className="btn-ghost" onClick={() => onCatalog('all')}>
+            Xem tất cả <ArrowRight size={15} />
+          </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-6">
-          <button
-            onClick={() => setFilter('all')}
-            className="rounded-full font-semibold transition-colors"
-            style={{
-              padding: '0.5rem 1rem',
-              fontSize: 'var(--fs-small)',
-              background: filter === 'all' ? 'var(--crimson)' : '#fff',
-              color: filter === 'all' ? '#fff' : 'var(--ink-soft)',
-              border: '1px solid var(--border-soft)',
-            }}
-          >
-            Tất cả
-          </button>
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => setFilter(c.id)}
-              className="rounded-full font-semibold transition-colors"
-              style={{
-                padding: '0.5rem 1rem',
-                fontSize: 'var(--fs-small)',
-                background: filter === c.id ? 'var(--crimson)' : '#fff',
-                color: filter === c.id ? '#fff' : 'var(--ink-soft)',
-                border: '1px solid var(--border-soft)',
-              }}
-            >
-              {c.label}
-            </button>
+        <div className="grid-products">
+          {featured.map((p) => (
+            <ProductCard key={p.id} product={p} onAdd={onAdd} onOpen={onOpen} />
           ))}
         </div>
 
-        {list.length === 0 ? (
-          <div className="paper-card p-8 text-center text-ink-soft">
-            Không tìm thấy sản phẩm phù hợp. Anh thử từ khoá khác nhé.
+        <div
+          className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-3xl text-center sm:text-left"
+          style={{ background: 'var(--paper-2)', border: '1px solid var(--border-soft)', padding: 'clamp(1rem, 3vw, 1.5rem)' }}
+        >
+          <div>
+            <div className="font-title font-semibold" style={{ fontSize: 'var(--fs-subheading)' }}>
+              Còn {Math.max(products.length - featured.length, 0)} món nữa trong kho
+            </div>
+            <div className="text-ink-soft mt-1" style={{ fontSize: 'var(--fs-small)' }}>
+              Lọc theo ngân sách, sắp xếp theo giá — tìm trong một phút, không phải lướt cả kho.
+            </div>
           </div>
-        ) : (
-          <Grid minItemWidth={250}>
-            {list.map((p) => (
-              <ProductCard key={p.id} product={p} onAdd={onAdd} onOpen={onOpen} />
-            ))}
-          </Grid>
-        )}
+          <button className="btn-primary shrink-0" onClick={() => onCatalog('all')}>
+            Xem tất cả sản phẩm <ArrowRight size={16} />
+          </button>
+        </div>
       </Section>
 
       {/* ───────── CAM KẾT ───────── */}
