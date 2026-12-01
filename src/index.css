@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* ---- Bảng màu: kem giấy + đỏ son + vàng đồng + xanh ngọc ---- */
+  --paper: #fff9f1;
+  --paper-2: #fbefe2;
+  --paper-3: #f6e3d2;
+  --card: #ffffff;
+
+  --crimson: #c62828;
+  --crimson-deep: #8e1b1b;
+  --crimson-soft: #f05252;
+  --crimson-mist: #fbe3e0;
+
+  --gold: #c89b3c;
+  --gold-light: #e8c877;
+  --gold-mist: #f8edcf;
+
+  --jade: #0f766e;
+  --jade-light: #35a89c;
+
+  --ink: #2a1a14;
+  --ink-soft: #6e5648;
+  --ink-faint: #9a8477;
+
+  --border-soft: rgba(198, 40, 40, 0.12);
+  --border-gold: rgba(200, 155, 60, 0.35);
+
+  --gradient-hero: linear-gradient(160deg, #fff9f1 0%, #fbefe2 58%, #f7e2cd 100%);
+  --gradient-crimson: linear-gradient(135deg, #a51f1f 0%, #c62828 55%, #e14b3c 100%);
+  --gradient-gold: linear-gradient(135deg, #a97c22 0%, #c89b3c 45%, #e8c877 100%);
+
+  --shadow-soft: 0 10px 30px rgba(120, 60, 30, 0.08);
+  --shadow-card: 0 18px 44px rgba(120, 60, 30, 0.1);
+  --shadow-lift: 0 26px 60px rgba(120, 60, 30, 0.16);
+  --shadow-crimson: 0 14px 34px rgba(198, 40, 40, 0.24);
+  --transition-smooth: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---- Thang chữ responsive ---- */
+  --fs-hero: clamp(2.1rem, 7vw, 4.2rem);
+  --fs-display: clamp(1.7rem, 5vw, 2.9rem);
+  --fs-heading: clamp(1.35rem, 3.6vw, 2rem);
+  --fs-subheading: clamp(1.1rem, 2.4vw, 1.4rem);
+  --fs-stat: clamp(1.4rem, 4.4vw, 2.2rem);
+  --fs-body: clamp(0.95rem, 1.35vw, 1.0625rem);
+  --fs-small: clamp(0.8125rem, 1.1vw, 0.875rem);
+
+  --section-py: clamp(3rem, 8vw, 6rem);
+  --section-px: clamp(1rem, 4vw, 2.5rem);
+  --container-max: 1200px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  font-size: var(--fs-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: 'Lora', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+
+::selection { background: var(--crimson-mist); color: var(--crimson-deep); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--paper-2); }
+::-webkit-scrollbar-thumb { background: var(--gold-light); border-radius: 9999px; }
+
+@layer components {
+  .section-wrap {
+    padding-block: var(--section-py);
+    padding-inline: var(--section-px);
+  }
+  .container-fluid {
+    width: min(100%, var(--container-max));
+    margin-inline: auto;
+    min-width: 0;
+  }
+  .grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: clamp(1rem, 2.4vw, 1.75rem);
+  }
+  .fs-hero { font-size: var(--fs-hero); line-height: 1.08; }
+  .fs-display { font-size: var(--fs-display); line-height: 1.14; }
+  .fs-heading { font-size: var(--fs-heading); line-height: 1.2; }
+  .fs-subheading { font-size: var(--fs-subheading); line-height: 1.3; }
+  .fs-stat { font-size: var(--fs-stat); line-height: 1.1; }
+  .fs-body { font-size: var(--fs-body); }
+  .fs-small { font-size: var(--fs-small); }
+
+  .paper-card {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 22px;
+    box-shadow: var(--shadow-soft);
+    transition: var(--transition-smooth);
+    min-width: 0;
+  }
+  .paper-card:hover {
+    box-shadow: var(--shadow-card);
+    transform: translateY(-4px);
+    border-color: var(--border-gold);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-small);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--crimson);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--gradient-crimson);
+    color: #fff;
+    border-radius: 9999px;
+    padding: 0.85rem 1.6rem;
+    font-weight: 600;
+    font-size: var(--fs-body);
+    box-shadow: var(--shadow-crimson);
+    transition: var(--transition-smooth);
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(198, 40, 40, 0.3); }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border-gold);
+    border-radius: 9999px;
+    padding: 0.8rem 1.5rem;
+    font-weight: 600;
+    font-size: var(--fs-body);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+  }
+  .btn-ghost:hover { background: var(--gold-mist); }
+  .gold-text {
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .grain-bg {
+    background-image: radial-gradient(rgba(198, 40, 40, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .input-field {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    font-size: var(--fs-body);
+    color: var(--ink);
+    font-family: inherit;
+    transition: var(--transition-smooth);
+  }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
+  }
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animate-floaty { animation: floaty 7s ease-in-out infinite; }
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee 28s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-floaty, .animate-marquee { animation: none; }
+}
