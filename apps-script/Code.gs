@@ -23,7 +23,7 @@ var SHEET_ORDERS = 'orders';
 var SHEET_SETTINGS = 'settings';
 
 var COLS = {
-  products: ['id', 'name', 'price', 'oldPrice', 'category', 'description', 'badge', 'imageUrl', 'sortOrder', 'created', 'updated', 'gallery'],
+  products: ['id', 'name', 'price', 'oldPrice', 'category', 'description', 'badge', 'imageUrl', 'sortOrder', 'created', 'updated', 'gallery', 'wholesale'],
   orders: ['id', 'code', 'customerName', 'phone', 'address', 'note', 'items', 'total', 'status', 'created', 'updated'],
   settings: ['id', 'shopName', 'tagline', 'hotline', 'zalo', 'address', 'facebook', 'email', 'announcement', 'shippingNote', 'bankInfo', 'updated', 'heroImage', 'aboutImage', 'catGioQua', 'catTrangTri', 'catQuaTang']
 };
@@ -190,6 +190,7 @@ function saveProduct(p) {
     oldPrice: Number(p.oldPrice || 0),
     category: String(p.category || 'gio-qua'),
     description: String(p.description || '').slice(0, 2000),
+    wholesale: String(p.wholesale || '').slice(0, 2000),
     badge: String(p.badge || '').slice(0, 60),
     imageUrl: String(p.imageUrl || '').slice(0, 500),
     gallery: normalizeGallery(p.gallery),

@@ -32,6 +32,8 @@ export type Product = {
   oldPrice?: number;
   category: string;
   description?: string;
+  /** Bảng giá sỉ — soạn trong trang quản trị, mỗi dòng 1 mức giá */
+  wholesale?: string;
   badge?: string;
   imageUrl?: string;
   /** Ảnh demo thêm (tối đa 4) — hiện khi khách bấm vào sản phẩm */
@@ -528,6 +530,7 @@ export async function saveProduct(p: Partial<Product> & { id?: string }, file?: 
     oldPrice: Number(p.oldPrice ?? 0),
     category: p.category || 'gio-qua',
     description: p.description || '',
+    wholesale: p.wholesale || '',
     badge: p.badge || '',
     imageUrl: p.imageUrl || '',
     gallery: JSON.stringify(parseGallery(p.gallery)),
@@ -553,6 +556,7 @@ export async function saveProduct(p: Partial<Product> & { id?: string }, file?: 
       oldPrice: Number(payload.oldPrice),
       category: String(payload.category),
       description: String(payload.description),
+      wholesale: String(payload.wholesale || ''),
       badge: String(payload.badge),
       imageUrl: previewUrl || String(payload.imageUrl),
       gallery: parseGallery(p.gallery),

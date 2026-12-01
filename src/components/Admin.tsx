@@ -381,7 +381,7 @@ function OrdersTab({ orders, onChange, onToast }: { orders: Order[]; onChange: (
 
 /* ─────────────── SẢN PHẨM ─────────────── */
 const EMPTY: Partial<Product> = {
-  name: '', price: 0, oldPrice: 0, category: 'gio-qua', description: '', badge: '', imageUrl: '', gallery: [], sortOrder: 0,
+  name: '', price: 0, oldPrice: 0, category: 'gio-qua', description: '', wholesale: '', badge: '', imageUrl: '', gallery: [], sortOrder: 0,
 };
 
 function ProductsTab({ products, onChange, onToast }: { products: Product[]; onChange: () => void; onToast: (s: string) => void }) {
@@ -484,8 +484,25 @@ function ProductsTab({ products, onChange, onToast }: { products: Product[]; onC
               <input className="input-field mt-1" value={editing.badge || ''} onChange={(e) => setEditing({ ...editing, badge: e.target.value })} />
             </div>
             <div className="md:col-span-2">
-              <label className="text-ink-soft" style={{ fontSize: '0.8rem' }}>Mô tả</label>
-              <textarea className="input-field mt-1" rows={2} value={editing.description || ''} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+              <label className="text-ink-soft" style={{ fontSize: '0.8rem' }}>
+                Mô tả — hiện khi khách bấm nút “Danh mục món”
+              </label>
+              <textarea className="input-field mt-1" rows={3} value={editing.description || ''} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-ink-soft" style={{ fontSize: '0.8rem' }}>
+                Bảng giá sỉ — hiện khi khách bấm nút “Bảng giá sỉ”
+              </label>
+              <textarea
+                className="input-field mt-1"
+                rows={5}
+                value={editing.wholesale || ''}
+                onChange={(e) => setEditing({ ...editing, wholesale: e.target.value })}
+                placeholder={'Mỗi dòng 1 mức, ví dụ:\n10 – 49 hộp: 850.000đ/hộp\n50 – 99 hộp: 790.000đ/hộp\nTừ 100 hộp: 720.000đ/hộp'}
+              />
+              <p className="text-ink-faint mt-1" style={{ fontSize: '0.72rem' }}>
+                Viết gọn kiểu “10 – 49 hộp: 850.000đ” là bảng sẽ tự chia 2 cột cho dễ đọc. Để trống thì khách chỉ thấy lời mời gọi hotline.
+              </p>
             </div>
             <div className="md:col-span-2">
               <label className="text-ink-soft" style={{ fontSize: '0.8rem' }}>Link ảnh (dán link https://… nếu có)</label>

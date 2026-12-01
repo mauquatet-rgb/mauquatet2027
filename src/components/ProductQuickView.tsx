@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { X, ShoppingBag, Gift, Truck, Phone, ChevronLeft, ChevronRight, Images } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X, ShoppingBag, Gift, Truck, Phone, ChevronLeft, ChevronRight, Images, ChevronDown, FileText, Tag } from 'lucide-react';
 import { galleryOf, imageOf, vnd, type Product, type Settings } from '../lib/api';
 
 type Props = {
@@ -15,10 +15,19 @@ export function ProductQuickView({ product, settings, onClose, onAdd }: Props) {
   const shots = [main, ...galleryOf(product)];
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const [openDesc, setOpenDesc] = useState(false);
+  const [openWholesale, setOpenWholesale] = useState(false);
 
   useEffect(() => {
     setActive(0);
+    setOpenDesc(false);
+    setOpenWholesale(false);
   }, [product.id]);
+
+  const wholesaleLines = (product.wholesale || '')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   const multi = shots.length > 1;
 
@@ -126,7 +135,140 @@ export function ProductQuickView({ product, settings, onClose, onAdd }: Props) {
                 <span className="text-ink-faint line-through" style={{ fontSize: '0.9rem' }}>{vnd(product.oldPrice)}</span>
               ) : null}
             </div>
-            <p className="text-ink-soft mt-3" style={{ fontSize: 'var(--fs-small)', lineHeight: 1.7 }}>{product.description}</p>
+            {/* ── 2 nút: Danh mục món / Bảng giá sỉ ── */}
+            <div className="mt-3 grid gap-2">
+              <button
+                type="button"
+                onClick={() => setOpenDesc((v) => !v)}
+                aria-expanded={openDesc}
+                className="w-full flex items-center justify-between gap-2 text-left"
+                style={{
+                  padding: '0.6rem 0.75rem',
+                  borderRadius: 14,
+                  border: `1px solid ${openDesc ? 'var(--border-gold)' : 'var(--border-soft)'}`,
+                  background: openDesc ? 'var(--gold-mist)' : 'var(--card)',
+                  transition: 'var(--transition-smooth)',
+                }}
+              >
+                <span className="flex items-center gap-2 font-medium" style={{ fontSize: '0.86rem', color: 'var(--ink)' }}>
+                  <FileText size={15} className="text-crimson shrink-0" /> Danh mục món
+                </span>
+                <ChevronDown
+                  size={16}
+                  className="text-ink-faint shrink-0"
+                  style={{ transform: openDesc ? 'rotate(180deg)' : 'none', transition: 'transform .25s ease' }}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {openDesc && (
+                  <motion.div
+                    key="desc"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <div
+                      className="text-ink-soft"
+                      style={{
+                        fontSize: 'var(--fs-small)',
+                        lineHeight: 1.75,
+                        whiteSpace: 'pre-line',
+                        background: 'var(--paper-2)',
+                        borderRadius: 14,
+                        padding: '0.7rem 0.8rem',
+                      }}
+                    >
+                      {product.description?.trim() || 'Món này chưa có mô tả. Anh/chị gọi ' + (settings.hotline || '') + ' để được tư vấn chi tiết.'}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <button
+                type="button"
+                onClick={() => setOpenWholesale((v) => !v)}
+                aria-expanded={openWholesale}
+                className="w-full flex items-center justify-between gap-2 text-left"
+                style={{
+                  padding: '0.6rem 0.75rem',
+                  borderRadius: 14,
+                  border: `1px solid ${openWholesale ? 'var(--border-gold)' : 'var(--border-soft)'}`,
+                  background: openWholesale ? 'var(--gold-mist)' : 'var(--card)',
+                  transition: 'var(--transition-smooth)',
+                }}
+              >
+                <span className="flex items-center gap-2 font-medium" style={{ fontSize: '0.86rem', color: 'var(--ink)' }}>
+                  <Tag size={15} className="text-crimson shrink-0" /> Bảng giá sỉ
+                </span>
+                <ChevronDown
+                  size={16}
+                  className="text-ink-faint shrink-0"
+                  style={{ transform: openWholesale ? 'rotate(180deg)' : 'none', transition: 'transform .25s ease' }}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {openWholesale && (
+                  <motion.div
+                    key="wholesale"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <div style={{ background: 'var(--paper-2)', borderRadius: 14, padding: '0.7rem 0.8rem' }}>
+                      {wholesaleLines.length ? (
+                        <>
+                          <div className="text-ink-faint" style={{ fontSize: '0.7rem', letterSpacing: '0.08em', marginBottom: '0.35rem' }}>
+                            GIÁ THEO SỐ LƯỢNG
+                          </div>
+                          {wholesaleLines.map((line, i) => {
+                            const m = line.match(/^([^:：]+)[:：]\s*(.+)$/);
+                            return (
+                              <div
+                                key={line + i}
+                                className="flex items-baseline justify-between gap-3"
+                                style={{
+                                  padding: '0.32rem 0',
+                                  borderTop: i === 0 ? 'none' : '1px dashed var(--border-soft)',
+                                  fontSize: 'var(--fs-small)',
+                                }}
+                              >
+                                <span className="text-ink-soft">{m ? m[1].trim() : line}</span>
+                                {m ? (
+                                  <span className="font-semibold text-crimson shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                    {m[2].trim()}
+                                  </span>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                          <a
+                            href={`tel:${(settings.hotline || '').replace(/\s/g, '')}`}
+                            className="text-crimson inline-block mt-2"
+                            style={{ fontSize: '0.76rem', fontWeight: 600 }}
+                          >
+                            Đặt số lượng lớn — gọi {settings.hotline}
+                          </a>
+                        </>
+                      ) : (
+                        <p className="text-ink-soft" style={{ fontSize: 'var(--fs-small)', lineHeight: 1.7 }}>
+                          Món này chưa đăng bảng giá sỉ. Anh/chị gọi{' '}
+                          <a href={`tel:${(settings.hotline || '').replace(/\s/g, '')}`} className="text-crimson font-semibold">
+                            {settings.hotline}
+                          </a>{' '}
+                          để nhận giá theo số lượng.
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <div className="mt-4 grid gap-2">
               {[
