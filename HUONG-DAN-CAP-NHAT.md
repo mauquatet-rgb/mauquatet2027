@@ -73,6 +73,27 @@ Sau đó mở `#admin` → đăng nhập (mặc định `admin@nhatet.vn` / `Nha
 
 ---
 
+## Nhiều khách cùng vào xem (bản này đã tối ưu)
+
+**Vì sao trước đây máy tính thấy sản phẩm thật, điện thoại chỉ thấy 10 món mẫu?**
+Vì URL Apps Script anh dán trong trang quản trị chỉ lưu trên đúng trình duyệt của máy đó. Ô `apiUrl` trong `public/config.json` vẫn trống → máy nào chưa dán URL thì chạy dữ liệu mẫu.
+Dán URL `/exec` vào `public/config.json` (như mục trên) là **mọi thiết bị, mọi khách** cùng đọc một Google Sheet.
+
+**Bản này thêm 2 thứ để chịu được nhiều khách:**
+
+1. **Bộ nhớ đệm 3 phút trên máy khách.** Khách vào lần đầu tải danh sách sản phẩm, 3 phút sau mới tải lại. Trăm khách vào cùng lúc cũng không dội hết lên Apps Script, trang mở nhanh hơn.
+   Muốn khách thấy sản phẩm mới sửa trong Sheet ngay: chờ tối đa 3 phút, hoặc khách bấm F5 / tải lại trang.
+   Riêng trang quản trị luôn lấy số liệu mới, không dùng đệm.
+
+2. **Apps Script chậm hoặc quá tải thì không rơi về dữ liệu mẫu nữa.** Trước đây chỉ cần một lần gọi lỗi là web hiện 10 món mẫu. Giờ nó dùng bản đã lưu trên máy khách, nên khách vẫn thấy đủ sản phẩm thật.
+
+**Giới hạn nên biết trước:**
+- Apps Script hợp với shop nhỏ: vài trăm đến vài nghìn lượt xem/ngày vẫn ổn. Đông hơn nữa (chạy quảng cáo mạnh, hàng chục nghìn lượt/ngày) thì nên chuyển sang backend riêng — lúc đó báo em.
+- Ảnh sản phẩm đang lấy từ Google Drive. Đông khách cùng lúc có thể tải ảnh chậm; muốn nhẹ hơn thì chuyển ảnh sang một chỗ khác rồi em làm ảnh thu nhỏ.
+- Sửa `apps-script/Code.gs` xong nhớ **Triển khai → Quản lý bản triển khai → ✏️ → Phiên bản mới → Triển khai**, không thì web vẫn chạy code cũ.
+
+---
+
 ## Mẹo dùng ảnh
 
 - Ảnh banner: ảnh ngang, tỉ lệ 4:3 hoặc 16:9, rộng từ 1200px.

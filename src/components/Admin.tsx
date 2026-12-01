@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import {
   apiUrl, assetUrl, auth, deleteOrder, fetchProducts, fetchSettingsFull, getOrders, imageOf,
-  isCloud, login, ORDER_STATUS, removeProduct, saveProduct, saveSettings, setApiUrl,
+  isCloud, login, ORDER_STATUS, removeProduct, saveProduct, saveSettings, setApiUrl, sharedConfigState,
   updateOrderStatus, uploadImage, vnd, CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SETTINGS,
   type CartLine, type Order, type Product, type Settings,
 } from '../lib/api';
@@ -20,6 +20,7 @@ export function Admin({ onExit }: { onExit: () => void }) {
   const [apiDraft, setApiDraft] = useState(apiUrl());
   const [connected, setConnected] = useState(isCloud());
   const [apiNotice, setApiNotice] = useState('');
+  const [shared, setShared] = useState(() => sharedConfigState());
   const [busy, setBusy] = useState(false);
 
   const [tab, setTab] = useState<Tab>('orders');
@@ -34,7 +35,7 @@ export function Admin({ onExit }: { onExit: () => void }) {
     try {
       const [o, p, s] = await Promise.all([
         getOrders().catch(() => [] as Order[]),
-        fetchProducts(),
+        fetchProducts(true),
         fetchSettingsFull(),
       ]);
       setOrders(o);
@@ -64,6 +65,7 @@ export function Admin({ onExit }: { onExit: () => void }) {
       return;
     }
     setApiUrl(v);
+    setShared(sharedConfigState());
     setConnected(!!v);
     setLoginErr('');
     setApiNotice(v ? 'Đã lưu URL — anh đăng nhập được rồi.' : 'Đã ngắt kết nối, đang chạy dữ liệu xem trước.');
@@ -120,6 +122,22 @@ export function Admin({ onExit }: { onExit: () => void }) {
               {connected
                 ? 'Đang dùng Google Sheets qua Apps Script.'
                 : 'Chưa kết nối — website đang chạy dữ liệu xem trước, đơn hàng chỉ lưu trên máy này.'}
+            </p>
+            <p className="mt-1" style={{ fontSize: 'var(--fs-small)' }}>
+              {shared.missing ? (
+                <span className="text-crimson">
+                  Máy khách chưa biết URL: public/config.json đang để apiUrl trống → ai vào bằng máy khác chỉ thấy dữ liệu mẫu.
+                  Dán URL /exec vào đó rồi Commit là mọi thiết bị dùng chung.
+                </span>
+              ) : shared.localOverride ? (
+                <span className="text-crimson">
+                  Máy này đang dùng URL riêng (ô bên dưới), khác URL dùng chung trong config.json — khách vẫn thấy dữ liệu của config.json.
+                </span>
+              ) : (
+                <span className="text-ink-soft">
+                  Đã có URL dùng chung trong config.json — khách vào bằng máy nào cũng thấy đúng dữ liệu này.
+                </span>
+              )}
             </p>
             <input
               className="input-field mt-2"

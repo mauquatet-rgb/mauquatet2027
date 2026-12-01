@@ -138,6 +138,18 @@ export function setApiUrl(url: string) {
 /** true = đã nối Google Sheets thật */
 export const isCloud = () => !!apiUrl();
 
+/** Tình trạng URL dùng chung trong public/config.json (áp cho mọi khách, mọi thiết bị) */
+export function sharedConfigState() {
+  const local = (ls.get(LS_API) || '').trim().replace(/\/+$/, '');
+  const shared = remoteApi;
+  return {
+    shared,
+    local,
+    localOverride: !!shared && !!local && local !== shared,
+    missing: !shared,
+  };
+}
+
 export const auth = {
   token: () => ls.get('nt_token') || '',
   save: (token: string, user: { email: string }) => {
@@ -307,14 +319,55 @@ function parseGallery(v: unknown): string[] {
 
 /* ------------------------------- sản phẩm ------------------------------- */
 
-export async function fetchProducts(): Promise<Product[]> {
+const LS_PRODUCTS = 'nt_products_cache';
+const PRODUCT_CACHE_MS = 3 * 60 * 1000;
+
+type ProductCache = { at: number; items: Product[] };
+
+function readProductCache(): ProductCache | null {
+  try {
+    const raw = ls.get(LS_PRODUCTS);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as ProductCache;
+    if (!d || !Array.isArray(d.items) || !d.items.length) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+
+function writeProductCache(items: Product[]) {
+  try {
+    ls.set(LS_PRODUCTS, JSON.stringify({ at: Date.now(), items }));
+  } catch {
+    /* localStorage đầy -> lần sau tải lại */
+  }
+}
+
+export function clearProductCache() {
+  ls.del(LS_PRODUCTS);
+}
+
+/**
+ * Tải danh sách sản phẩm.
+ * - Giữ bản lưu trên máy khách 3 phút: nhiều khách vào cùng lúc không dội hết lên Apps Script.
+ * - Apps Script chậm / quá tải -> trả bản đã lưu, KHÔNG rơi về 10 sản phẩm mẫu.
+ * - force = true khi chủ shop vừa sửa xong, cần số liệu mới ngay.
+ */
+export async function fetchProducts(force = false): Promise<Product[]> {
   if (!isCloud()) return localDb().products;
+  const cached = readProductCache();
+  if (!force && cached && Date.now() - cached.at < PRODUCT_CACHE_MS) return cached.items;
   try {
     const d = await call<{ items: Product[] }>('products.list');
     const items = (d.items || []).map((p) => ({ ...p, gallery: parseGallery(p.gallery) }));
-    return items.length ? items : DEFAULT_PRODUCTS;
+    if (items.length) {
+      writeProductCache(items);
+      return items;
+    }
+    return cached ? cached.items : DEFAULT_PRODUCTS;
   } catch {
-    return DEFAULT_PRODUCTS;
+    return cached ? cached.items : DEFAULT_PRODUCTS;
   }
 }
 
@@ -512,7 +565,9 @@ export async function saveProduct(p: Partial<Product> & { id?: string }, file?: 
     return { ok: true };
   }
 
-  return call('products.save', payload, true);
+  const saved = await call('products.save', payload, true);
+  clearProductCache();
+  return saved;
 }
 
 export async function removeProduct(id: string) {
@@ -523,6 +578,7 @@ export async function removeProduct(id: string) {
     return;
   }
   await call('products.delete', { id }, true);
+  clearProductCache();
 }
 
 export async function saveSettings(s: Settings) {
