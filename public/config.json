@@ -1,4 +1,4 @@
 {
   "_huong_dan": "Dán URL Web App của Apps Script (kết thúc bằng /exec) vào ô apiUrl bên dưới, rồi Commit. Để trống thì web chạy dữ liệu mẫu.",
-  "apiUrl": ""
+  "apiUrl": "https://script.google.com/macros/s/AKfycbx00C5lzctyiNVH8hrqiyJzXv1EKWxxE6OMu160Y3xWuoJf6JD41scSBZpCaLc5T9du/exec"
 }
