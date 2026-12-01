@@ -136,6 +136,12 @@ export function Admin({ onExit }: { onExit: () => void }) {
             {apiNotice ? (
               <div className="text-ink-soft mt-2" style={{ fontSize: 'var(--fs-small)' }}>{apiNotice}</div>
             ) : null}
+            {connected ? (
+              <div className="text-ink-soft mt-2" style={{ fontSize: 'var(--fs-small)' }}>
+                URL này chỉ lưu trên trình duyệt đang dùng. Để điện thoại và máy khác thấy cùng dữ liệu,
+                dán URL vào <b>public/config.json</b> trong repo rồi Commit.
+              </div>
+            ) : null}
           </div>
         </div>
       </main>
