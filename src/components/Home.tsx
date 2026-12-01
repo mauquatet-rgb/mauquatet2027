@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Section, Grid } from './layout/Section';
 import { ProductCard } from './ProductCard';
-import { CATEGORIES, vnd, type Product, type Settings } from '../lib/api';
+import { assetUrl, CATEGORIES, vnd, type Product, type Settings } from '../lib/api';
 
 type Props = {
   settings: Settings;
@@ -109,7 +109,7 @@ export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, fil
               }}
             >
               <img
-                src="/generated/hero.jpg"
+                src={assetUrl(settings.heroImage, 'generated/hero.jpg')}
                 alt="Giỏ quà Tết hiện đại"
                 className="w-full h-full object-cover"
                 style={{ aspectRatio: '4 / 3', maxWidth: '100%' }}
@@ -161,9 +161,9 @@ export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, fil
 
         <Grid minItemWidth={260}>
           {[
-            { id: 'gio-qua', img: '/generated/p2.jpg', title: 'Giỏ quà Tết', desc: 'Biếu gia đình, sếp, đối tác' },
-            { id: 'trang-tri', img: '/generated/p7.jpg', title: 'Trang trí Tết', desc: 'Mai, đèn lồng, câu đối, lì xì' },
-            { id: 'qua-tang', img: '/generated/p4.jpg', title: 'Quà tặng nhỏ', desc: 'Đồng nghiệp, khách quen, số lượng lớn' },
+            { id: 'gio-qua', img: assetUrl(settings.catGioQua, 'generated/p2.jpg'), title: 'Giỏ quà Tết', desc: 'Biếu gia đình, sếp, đối tác' },
+            { id: 'trang-tri', img: assetUrl(settings.catTrangTri, 'generated/p7.jpg'), title: 'Trang trí Tết', desc: 'Mai, đèn lồng, câu đối, lì xì' },
+            { id: 'qua-tang', img: assetUrl(settings.catQuaTang, 'generated/p4.jpg'), title: 'Quà tặng nhỏ', desc: 'Đồng nghiệp, khách quen, số lượng lớn' },
           ].map((c) => (
             <button
               key={c.id}
@@ -291,7 +291,7 @@ export function Home({ settings, products, onAdd, onOpen, onNav, onOpenCart, fil
             className="overflow-hidden"
             style={{ borderRadius: 26, border: '1px solid var(--border-gold)', boxShadow: 'var(--shadow-card)' }}
           >
-            <img src="/generated/about.jpg" alt="Gói quà Tết tại xưởng" loading="lazy" className="w-full object-cover" style={{ aspectRatio: '4/3' }} />
+            <img src={assetUrl(settings.aboutImage, 'generated/about.jpg')} alt="Gói quà Tết tại xưởng" loading="lazy" className="w-full object-cover" style={{ aspectRatio: '4/3' }} />
           </div>
           <div>
             <span className="eyebrow"><Sparkles size={14} /> Về Nhà Tết</span>

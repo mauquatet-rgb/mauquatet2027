@@ -23,9 +23,9 @@ var SHEET_ORDERS = 'orders';
 var SHEET_SETTINGS = 'settings';
 
 var COLS = {
-  products: ['id', 'name', 'price', 'oldPrice', 'category', 'description', 'badge', 'imageUrl', 'sortOrder', 'created', 'updated'],
+  products: ['id', 'name', 'price', 'oldPrice', 'category', 'description', 'badge', 'imageUrl', 'sortOrder', 'created', 'updated', 'gallery'],
   orders: ['id', 'code', 'customerName', 'phone', 'address', 'note', 'items', 'total', 'status', 'created', 'updated'],
-  settings: ['id', 'shopName', 'tagline', 'hotline', 'zalo', 'address', 'facebook', 'email', 'announcement', 'shippingNote', 'bankInfo', 'updated']
+  settings: ['id', 'shopName', 'tagline', 'hotline', 'zalo', 'address', 'facebook', 'email', 'announcement', 'shippingNote', 'bankInfo', 'updated', 'heroImage', 'aboutImage', 'catGioQua', 'catTrangTri', 'catQuaTang']
 };
 
 var DEFAULT_SETTINGS = {
@@ -38,13 +38,18 @@ var DEFAULT_SETTINGS = {
   email: 'hello@nhatet.vn',
   announcement: 'Miễn phí giao nội thành TP.HCM cho đơn từ 800.000đ · Nhận đặt giỏ quà theo yêu cầu',
   shippingNote: 'Giao nội thành 2–4 giờ, toàn quốc 1–3 ngày. Đơn trên 800.000đ miễn phí ship nội thành.',
-  bankInfo: 'Chuyển khoản: 0123456789 — Ngân hàng Vietcombank — Chủ TK: NHA TET'
+  bankInfo: 'Chuyển khoản: 0123456789 — Ngân hàng Vietcombank — Chủ TK: NHA TET',
+  heroImage: 'generated/hero.jpg',
+  aboutImage: 'generated/about.jpg',
+  catGioQua: 'generated/p2.jpg',
+  catTrangTri: 'generated/p7.jpg',
+  catQuaTang: 'generated/p4.jpg'
 };
 
 var SEED_PRODUCTS = [
-  { name: 'Giỏ quà "An Khang"', price: 1290000, oldPrice: 1490000, category: 'gio-qua', badge: 'Bán chạy', imageUrl: 'generated/p1.jpg', description: 'Giỏ mây đan tay bọc nilon trong, thắt nơ đỏ. Gồm 1 chai vang, hạt mắc ca, trà ô long và mứt sen.', sortOrder: 1 },
-  { name: 'Hộp quà "Thịnh Vượng" 3 tầng', price: 1850000, oldPrice: 0, category: 'gio-qua', badge: 'Cao cấp', imageUrl: 'generated/p2.jpg', description: 'Hộp sơn mài đỏ 3 tầng, dây lụa vàng. Mứt Tết thượng hạng, hạt cao cấp xếp ô vuông gọn gàng.', sortOrder: 2 },
-  { name: 'Giỏ quà "Sum Vầy"', price: 980000, oldPrice: 1150000, category: 'gio-qua', badge: '', imageUrl: 'generated/p3.jpg', description: 'Giỏ tre phủ giấy kraft, dây đỏ. Mứt Tết đủ vị, hạt dưa, củ kiệu và bộ chén trà nhỏ cho cả nhà.', sortOrder: 3 },
+  { name: 'Giỏ quà "An Khang"', price: 1290000, oldPrice: 1490000, category: 'gio-qua', badge: 'Bán chạy', imageUrl: 'generated/p1.jpg', description: 'Giỏ mây đan tay bọc nilon trong, thắt nơ đỏ. Gồm 1 chai vang, hạt mắc ca, trà ô long và mứt sen.', sortOrder: 1, gallery: ['generated/gallery/p1-1.jpg', 'generated/gallery/p1-2.jpg', 'generated/gallery/p1-3.jpg'] },
+  { name: 'Hộp quà "Thịnh Vượng" 3 tầng', price: 1850000, oldPrice: 0, category: 'gio-qua', badge: 'Cao cấp', imageUrl: 'generated/p2.jpg', description: 'Hộp sơn mài đỏ 3 tầng, dây lụa vàng. Mứt Tết thượng hạng, hạt cao cấp xếp ô vuông gọn gàng.', sortOrder: 2, gallery: ['generated/gallery/p2-1.jpg', 'generated/gallery/p2-2.jpg', 'generated/gallery/p2-3.jpg'] },
+  { name: 'Giỏ quà "Sum Vầy"', price: 980000, oldPrice: 1150000, category: 'gio-qua', badge: '', imageUrl: 'generated/p3.jpg', description: 'Giỏ tre phủ giấy kraft, dây đỏ. Mứt Tết đủ vị, hạt dưa, củ kiệu và bộ chén trà nhỏ cho cả nhà.', sortOrder: 3, gallery: ['generated/gallery/p3-1.jpg', 'generated/gallery/p3-2.jpg', 'generated/gallery/p3-3.jpg'] },
   { name: 'Set hộp quà mini "Lộc Xuân"', price: 320000, oldPrice: 0, category: 'qua-tang', badge: 'Mới', imageUrl: 'generated/p4.jpg', description: 'Bộ 3 hộp đỏ hồng viền nhũ vàng, nơ lụa mảnh. Gọn xinh để biếu đồng nghiệp, người thân.', sortOrder: 4 },
   { name: 'Bao lì xì "Mai Vàng" (10 phong)', price: 85000, oldPrice: 0, category: 'trang-tri', badge: 'Bán chạy', imageUrl: 'generated/p5.jpg', description: 'Giấy mỹ thuật đỏ mờ, in nhũ vàng hoa mai cách điệu. Kèm khung đựng trong.', sortOrder: 5 },
   { name: 'Cuộn câu đối "Xuân An"', price: 150000, oldPrice: 0, category: 'trang-tri', badge: '', imageUrl: 'generated/p6.jpg', description: 'Cuộn giấy đỏ viền vàng, thư pháp cách điệu hiện đại. Treo cửa hoặc phòng khách.', sortOrder: 6 },
@@ -137,6 +142,8 @@ function handle(action, token, payload) {
       return { ok: true, data: { deleted: payload.id } };
     case 'settings.save':
       return saveSettings(payload);
+    case 'upload.image':
+      return { ok: true, data: { url: saveImage(payload.base64, payload.mime, payload.name) } };
     case 'logout':
       PROP.deleteProperty('TOKEN_' + token);
       return { ok: true, data: { loggedOut: true } };
@@ -185,6 +192,7 @@ function saveProduct(p) {
     description: String(p.description || '').slice(0, 2000),
     badge: String(p.badge || '').slice(0, 60),
     imageUrl: String(p.imageUrl || '').slice(0, 500),
+    gallery: normalizeGallery(p.gallery),
     sortOrder: Number(p.sortOrder || 0)
   };
   if (!data.name) throw new Error('Tên sản phẩm không được để trống');
@@ -204,8 +212,30 @@ function saveProduct(p) {
   return { ok: true, data: data };
 }
 
+function normalizeGallery(g) {
+  var arr = [];
+  if (Array.isArray(g)) arr = g;
+  else if (typeof g === 'string' && g.trim()) {
+    try {
+      var parsed = JSON.parse(g);
+      arr = Array.isArray(parsed) ? parsed : g.split(',');
+    } catch (err) {
+      arr = g.split(',');
+    }
+  }
+  var out = [];
+  for (var i = 0; i < arr.length && out.length < 4; i++) {
+    var v = String(arr[i] === undefined || arr[i] === null ? '' : arr[i]).trim().slice(0, 500);
+    if (v) out.push(v);
+  }
+  return JSON.stringify(out);
+}
+
 function readProducts() {
   var rows = readRows(SHEET_PRODUCTS);
+  for (var i = 0; i < rows.length; i++) {
+    rows[i].gallery = normalizeGallery(rows[i].gallery);
+  }
   rows.sort(function (a, b) {
     var s = Number(a.sortOrder || 0) - Number(b.sortOrder || 0);
     if (s !== 0) return s;

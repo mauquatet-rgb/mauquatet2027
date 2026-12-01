@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { X, ShoppingBag } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import { ShopHeader } from './components/ShopHeader';
 import { Home } from './components/Home';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { Admin } from './components/Admin';
+import { ProductQuickView } from './components/ProductQuickView';
 import {
-  DEFAULT_PRODUCTS, DEFAULT_SETTINGS, fetchProducts, fetchSettings, imageOf, vnd,
+  DEFAULT_PRODUCTS, DEFAULT_SETTINGS, fetchProducts, fetchSettings, imageOf,
   type CartLine, type Product, type Settings,
 } from './lib/api';
 
@@ -129,50 +129,12 @@ export default function App() {
 
       <AnimatePresence>
         {quick && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="absolute inset-0 bg-black/45" onClick={() => setQuick(null)} />
-            <motion.div
-              initial={{ scale: 0.94, y: 14 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.96, y: 10 }}
-              className="relative bg-paper rounded-3xl overflow-hidden w-full"
-              style={{ maxWidth: 780, maxHeight: '90vh', overflowY: 'auto' }}
-            >
-              <button
-                onClick={() => setQuick(null)}
-                className="absolute top-3 right-3 z-10 grid place-items-center rounded-full bg-white/90"
-                style={{ width: 34, height: 34 }}
-                aria-label="Đóng"
-              >
-                <X size={17} />
-              </button>
-              <div className="grid md:grid-cols-2">
-                <img src={imageOf(quick)} alt={quick.name} className="w-full object-cover" style={{ aspectRatio: '1/1' }} />
-                <div className="p-5">
-                  <div className="eyebrow">{quick.badge || 'Nhà Tết'}</div>
-                  <h3 className="font-title mt-2" style={{ fontSize: 'clamp(1.2rem,3.5vw,1.6rem)' }}>{quick.name}</h3>
-                  <div className="flex items-baseline gap-2 mt-2">
-                    <span className="font-title font-semibold text-crimson" style={{ fontSize: '1.4rem' }}>{vnd(quick.price)}</span>
-                    {quick.oldPrice ? (
-                      <span className="text-ink-faint line-through" style={{ fontSize: '0.9rem' }}>{vnd(quick.oldPrice)}</span>
-                    ) : null}
-                  </div>
-                  <p className="text-ink-soft mt-3" style={{ fontSize: 'var(--fs-small)', lineHeight: 1.7 }}>{quick.description}</p>
-                  <button className="btn-primary w-full mt-5" onClick={() => addToCart(quick)}>
-                    <ShoppingBag size={16} /> Thêm vào giỏ
-                  </button>
-                  <p className="text-ink-faint mt-3" style={{ fontSize: '0.75rem' }}>
-                    Gói quà + thiệp viết tay miễn phí. Gọi {settings.hotline} nếu anh cần tư vấn nhanh.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+          <ProductQuickView
+            product={quick}
+            settings={settings}
+            onClose={() => setQuick(null)}
+            onAdd={addToCart}
+          />
         )}
       </AnimatePresence>
     </div>

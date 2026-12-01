@@ -7,6 +7,24 @@
 const ENV_API = (import.meta.env.VITE_APPS_SCRIPT_URL as string | undefined) || '';
 const LS_API = 'nt_api_url';
 
+/** URL lấy từ file public/config.json — dùng chung cho mọi khách truy cập */
+let remoteApi = '';
+
+/** Đọc config.json (nếu có) để cả khách và chủ shop cùng trỏ về một Google Sheet */
+export async function loadRemoteConfig(): Promise<void> {
+  try {
+    const base = (import.meta.env.BASE_URL || './').replace(/\/+$/, '');
+    const r = await fetch(`${base}/config.json`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const cfg: unknown = await r.json();
+    if (isRecord(cfg) && typeof cfg.apiUrl === 'string') {
+      remoteApi = cfg.apiUrl.trim().replace(/\/+$/, '');
+    }
+  } catch {
+    /* không có config.json -> dùng dữ liệu xem trước */
+  }
+}
+
 export type Product = {
   id: string;
   name: string;
@@ -16,6 +34,8 @@ export type Product = {
   description?: string;
   badge?: string;
   imageUrl?: string;
+  /** Ảnh demo thêm (tối đa 4) — hiện khi khách bấm vào sản phẩm */
+  gallery?: string[];
   sortOrder?: number;
 };
 
@@ -43,6 +63,14 @@ export type Settings = {
   announcement: string;
   shippingNote: string;
   bankInfo: string;
+  /** Ảnh banner lớn ở đầu trang chủ */
+  heroImage: string;
+  /** Ảnh khối "Về Nhà Tết" */
+  aboutImage: string;
+  /** Ảnh 3 ô danh mục trên trang chủ */
+  catGioQua: string;
+  catTrangTri: string;
+  catQuaTang: string;
 };
 
 export const CATEGORIES = [
@@ -62,12 +90,17 @@ export const DEFAULT_SETTINGS: Settings = {
   announcement: 'Miễn phí giao nội thành TP.HCM cho đơn từ 800.000đ · Nhận đặt giỏ quà theo yêu cầu',
   shippingNote: 'Giao nội thành 2–4 giờ, toàn quốc 1–3 ngày. Đơn trên 800.000đ miễn phí ship nội thành.',
   bankInfo: 'Chuyển khoản: 0123456789 — Ngân hàng Vietcombank — Chủ TK: NHA TET',
+  heroImage: 'generated/hero.jpg',
+  aboutImage: 'generated/about.jpg',
+  catGioQua: 'generated/p2.jpg',
+  catTrangTri: 'generated/p7.jpg',
+  catQuaTang: 'generated/p4.jpg',
 };
 
 export const DEFAULT_PRODUCTS: Product[] = [
-  { id: 'p1', name: 'Giỏ quà "An Khang"', price: 1290000, oldPrice: 1490000, category: 'gio-qua', badge: 'Bán chạy', imageUrl: '/generated/p1.jpg', description: 'Giỏ mây đan tay bọc nilon trong, thắt nơ đỏ. Gồm 1 chai vang, hạt mắc ca, trà ô long và mứt sen.' },
-  { id: 'p2', name: 'Hộp quà "Thịnh Vượng" 3 tầng', price: 1850000, category: 'gio-qua', badge: 'Cao cấp', imageUrl: '/generated/p2.jpg', description: 'Hộp sơn mài đỏ 3 tầng, dây lụa vàng. Mứt Tết thượng hạng, hạt cao cấp xếp ô vuông gọn gàng.' },
-  { id: 'p3', name: 'Giỏ quà "Sum Vầy"', price: 980000, oldPrice: 1150000, category: 'gio-qua', imageUrl: '/generated/p3.jpg', description: 'Giỏ tre phủ giấy kraft, dây đỏ. Mứt Tết đủ vị, hạt dưa, củ kiệu và bộ chén trà nhỏ cho cả nhà.' },
+  { id: 'p1', name: 'Giỏ quà "An Khang"', price: 1290000, oldPrice: 1490000, category: 'gio-qua', badge: 'Bán chạy', imageUrl: '/generated/p1.jpg', gallery: ['/generated/gallery/p1-1.jpg', '/generated/gallery/p1-2.jpg', '/generated/gallery/p1-3.jpg'], description: 'Giỏ mây đan tay bọc nilon trong, thắt nơ đỏ. Gồm 1 chai vang, hạt mắc ca, trà ô long và mứt sen.' },
+  { id: 'p2', name: 'Hộp quà "Thịnh Vượng" 3 tầng', price: 1850000, category: 'gio-qua', badge: 'Cao cấp', imageUrl: '/generated/p2.jpg', gallery: ['/generated/gallery/p2-1.jpg', '/generated/gallery/p2-2.jpg', '/generated/gallery/p2-3.jpg'], description: 'Hộp sơn mài đỏ 3 tầng, dây lụa vàng. Mứt Tết thượng hạng, hạt cao cấp xếp ô vuông gọn gàng.' },
+  { id: 'p3', name: 'Giỏ quà "Sum Vầy"', price: 980000, oldPrice: 1150000, category: 'gio-qua', imageUrl: '/generated/p3.jpg', gallery: ['/generated/gallery/p3-1.jpg', '/generated/gallery/p3-2.jpg', '/generated/gallery/p3-3.jpg'], description: 'Giỏ tre phủ giấy kraft, dây đỏ. Mứt Tết đủ vị, hạt dưa, củ kiệu và bộ chén trà nhỏ cho cả nhà.' },
   { id: 'p4', name: 'Set hộp quà mini "Lộc Xuân"', price: 320000, category: 'qua-tang', badge: 'Mới', imageUrl: '/generated/p4.jpg', description: 'Bộ 3 hộp đỏ hồng viền nhũ vàng, nơ lụa mảnh. Gọn xinh để biếu đồng nghiệp, người thân.' },
   { id: 'p5', name: 'Bao lì xì "Mai Vàng" (10 phong)', price: 85000, category: 'trang-tri', badge: 'Bán chạy', imageUrl: '/generated/p5.jpg', description: 'Giấy mỹ thuật đỏ mờ, in nhũ vàng hoa mai cách điệu. Kèm khung đựng trong.' },
   { id: 'p6', name: 'Cuộn câu đối "Xuân An"', price: 150000, category: 'trang-tri', imageUrl: '/generated/p6.jpg', description: 'Cuộn giấy đỏ viền vàng, thư pháp cách điệu hiện đại. Treo cửa hoặc phòng khách.' },
@@ -93,7 +126,7 @@ const ls = {
 
 /** URL Web App của Google Apps Script (kết thúc bằng /exec) */
 export function apiUrl(): string {
-  return (ls.get(LS_API) || ENV_API || '').trim().replace(/\/+$/, '');
+  return (ls.get(LS_API) || remoteApi || ENV_API || '').trim().replace(/\/+$/, '');
 }
 
 export function setApiUrl(url: string) {
@@ -237,10 +270,39 @@ function saveLocal(d: LocalDb) {
 
 /* ------------------------------- tiện ích ------------------------------- */
 
+export function assetUrl(raw?: string | null, fallback = 'generated/p1.jpg'): string {
+  const s = (raw || '').trim() || fallback;
+  if (/^(https?:|data:|blob:)/i.test(s)) return s;
+  const base = (import.meta.env.BASE_URL || './').replace(/\/+$/, '');
+  const clean = s.replace(/^\/+/, '').replace(/^\.\//, '');
+  return base ? `${base}/${clean}` : clean;
+}
+
 export function imageOf(p: Product): string {
-  const raw = (p.imageUrl || 'generated/p1.jpg').trim();
-  if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
-  return raw.startsWith('/') ? '.' + raw : raw;
+  return assetUrl(p.imageUrl, 'generated/p1.jpg');
+}
+
+/** Danh sách ảnh demo của sản phẩm (đã bỏ ảnh trùng với ảnh chính) */
+export function galleryOf(p: Product): string[] {
+  const main = imageOf(p);
+  const raw = Array.isArray(p.gallery) ? p.gallery : parseGallery(p.gallery);
+  const out: string[] = [];
+  raw.forEach((g) => {
+    const u = assetUrl(g, '');
+    if (u && u !== main && !out.includes(u)) out.push(u);
+  });
+  return out.slice(0, 4);
+}
+
+function parseGallery(v: unknown): string[] {
+  if (Array.isArray(v)) return v.filter((x): x is string => typeof x === 'string' && !!x.trim());
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (!s) return [];
+  try {
+    const arr: unknown = JSON.parse(s);
+    if (Array.isArray(arr)) return arr.filter((x): x is string => typeof x === 'string' && !!x.trim());
+  } catch { /* thử tách bằng dấu phẩy */ }
+  return s.split(',').map((x) => x.trim()).filter(Boolean);
 }
 
 /* ------------------------------- sản phẩm ------------------------------- */
@@ -249,7 +311,7 @@ export async function fetchProducts(): Promise<Product[]> {
   if (!isCloud()) return localDb().products;
   try {
     const d = await call<{ items: Product[] }>('products.list');
-    const items = d.items || [];
+    const items = (d.items || []).map((p) => ({ ...p, gallery: parseGallery(p.gallery) }));
     return items.length ? items : DEFAULT_PRODUCTS;
   } catch {
     return DEFAULT_PRODUCTS;
@@ -392,6 +454,19 @@ export async function fileToBase64(file: File, maxW = 1200): Promise<{ base64: s
   return { base64: out.split(',')[1] || '', mime: 'image/jpeg' };
 }
 
+/** Tải 1 ảnh lên Google Drive (qua Apps Script) và trả về link dùng được ngay */
+export async function uploadImage(file: File, maxW = 1400): Promise<string> {
+  const { base64, mime } = await fileToBase64(file, maxW);
+  if (!isCloud()) return `data:${mime};base64,${base64}`;
+  const d = await call<{ url?: string }>('upload.image', {
+    base64,
+    mime,
+    name: file.name || `anh-${Date.now()}.jpg`,
+  }, true);
+  if (!d || !d.url) throw new Error('Không tải được ảnh lên Drive');
+  return d.url;
+}
+
 export async function saveProduct(p: Partial<Product> & { id?: string }, file?: File | null) {
   const payload: Record<string, unknown> = {
     id: p.id || '',
@@ -402,6 +477,7 @@ export async function saveProduct(p: Partial<Product> & { id?: string }, file?: 
     description: p.description || '',
     badge: p.badge || '',
     imageUrl: p.imageUrl || '',
+    gallery: JSON.stringify(parseGallery(p.gallery)),
     sortOrder: Number(p.sortOrder ?? 0),
   };
 
@@ -426,6 +502,7 @@ export async function saveProduct(p: Partial<Product> & { id?: string }, file?: 
       description: String(payload.description),
       badge: String(payload.badge),
       imageUrl: previewUrl || String(payload.imageUrl),
+      gallery: parseGallery(p.gallery),
       sortOrder: Number(payload.sortOrder),
     };
     d.products = p.id

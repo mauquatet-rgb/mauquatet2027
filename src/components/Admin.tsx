@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   LogOut, Package, ShoppingCart, Store, Plus, Pencil, Trash2, Save,
-  Loader2, ArrowLeft, RefreshCw, Phone, MapPin, Upload,
+  Loader2, ArrowLeft, RefreshCw, Phone, MapPin, Upload, Images, X,
 } from 'lucide-react';
 import {
-  apiUrl, auth, deleteOrder, fetchProducts, fetchSettingsFull, getOrders, imageOf,
+  apiUrl, assetUrl, auth, deleteOrder, fetchProducts, fetchSettingsFull, getOrders, imageOf,
   isCloud, login, ORDER_STATUS, removeProduct, saveProduct, saveSettings, setApiUrl,
-  updateOrderStatus, vnd, CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SETTINGS,
+  updateOrderStatus, uploadImage, vnd, CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SETTINGS,
   type CartLine, type Order, type Product, type Settings,
 } from '../lib/api';
 
@@ -357,13 +357,14 @@ function OrdersTab({ orders, onChange, onToast }: { orders: Order[]; onChange: (
 
 /* ─────────────── SẢN PHẨM ─────────────── */
 const EMPTY: Partial<Product> = {
-  name: '', price: 0, oldPrice: 0, category: 'gio-qua', description: '', badge: '', imageUrl: '', sortOrder: 0,
+  name: '', price: 0, oldPrice: 0, category: 'gio-qua', description: '', badge: '', imageUrl: '', gallery: [], sortOrder: 0,
 };
 
 function ProductsTab({ products, onChange, onToast }: { products: Product[]; onChange: () => void; onToast: (s: string) => void }) {
   const [editing, setEditing] = useState<(Partial<Product> & { id?: string }) | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [busyGallery, setBusyGallery] = useState(false);
 
   const save = async () => {
     if (!editing) return;
@@ -472,6 +473,61 @@ function ProductsTab({ products, onChange, onToast }: { products: Product[]; onC
               </label>
               <input className="input-field mt-1" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} />
             </div>
+            <div className="md:col-span-2">
+              <label className="text-ink-soft inline-flex items-center gap-1.5" style={{ fontSize: '0.8rem' }}>
+                <Images size={13} /> Ảnh demo thêm — tối đa 4 ảnh (khách bấm vào sản phẩm sẽ thấy)
+              </label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {(editing.gallery || []).map((g, i) => (
+                  <div key={g + i} className="relative overflow-hidden rounded-xl" style={{ width: 74, height: 74, border: '1px solid var(--border-soft)', background: '#fff' }}>
+                    <img src={assetUrl(g)} alt={`demo ${i + 1}`} className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ ...editing, gallery: (editing.gallery || []).filter((_, k) => k !== i) })}
+                      className="absolute top-0 right-0 grid place-items-center rounded-bl-lg text-white"
+                      style={{ width: 20, height: 20, background: 'rgba(0,0,0,.55)' }}
+                      aria-label="Xoá ảnh"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+                {(editing.gallery || []).length < 4 && (
+                  <label
+                    className="grid place-items-center rounded-xl text-ink-faint"
+                    style={{ width: 74, height: 74, border: '1px dashed var(--border-gold)', cursor: busyGallery ? 'wait' : 'pointer', fontSize: '0.7rem' }}
+                  >
+                    {busyGallery ? <Loader2 size={16} className="animate-spin" /> : <><Plus size={16} /><span>Thêm ảnh</span></>}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      hidden
+                      disabled={busyGallery}
+                      onChange={async (e) => {
+                        const room = 4 - (editing.gallery || []).length;
+                        const files = Array.from(e.target.files || []).slice(0, Math.max(0, room));
+                        e.target.value = '';
+                        if (!files.length) return;
+                        setBusyGallery(true);
+                        try {
+                          const urls: string[] = [];
+                          for (const f of files) urls.push(await uploadImage(f, 1400));
+                          setEditing((cur) => (cur ? { ...cur, gallery: [...(cur.gallery || []), ...urls].slice(0, 4) } : cur));
+                        } catch (err) {
+                          onToast(err instanceof Error ? err.message : 'Không tải được ảnh demo');
+                        } finally {
+                          setBusyGallery(false);
+                        }
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+              <div className="text-ink-faint mt-1" style={{ fontSize: '0.72rem' }}>
+                Ảnh thật của giỏ quà: góc cận món bên trong, tay xách, lúc gói xong… tối đa 4 ảnh.
+              </div>
+            </div>
           </div>
           <div className="flex gap-2 mt-4">
             <button className="btn-primary" onClick={save} disabled={busy}>
@@ -491,6 +547,7 @@ function ProductsTab({ products, onChange, onToast }: { products: Product[]; onC
               <div className="text-ink-faint" style={{ fontSize: '0.75rem' }}>
                 {CATEGORIES.find((c) => c.id === p.category)?.label || p.category} · {vnd(p.price)}
                 {p.badge ? ` · ${p.badge}` : ''}
+                {(p.gallery || []).length ? ` · ${(p.gallery || []).length} ảnh demo` : ''}
               </div>
             </div>
             <div className="flex gap-1 shrink-0">
@@ -576,6 +633,43 @@ function ShopTab({
       <p className="text-ink-soft mt-1" style={{ fontSize: 'var(--fs-small)' }}>
         Sửa ở đây là toàn bộ website (header, footer, trang liên hệ) đổi theo.
       </p>
+
+      <div className="mt-5 pt-4" style={{ borderTop: '1px solid var(--border-soft)' }}>
+        <div className="eyebrow inline-flex items-center gap-1.5"><Images size={13} /> Ảnh banner &amp; ảnh trang chủ</div>
+        <p className="text-ink-soft mt-1" style={{ fontSize: 'var(--fs-small)' }}>
+          Bấm “Đổi ảnh” để chọn ảnh từ máy — ảnh tự lưu lên Drive và hiện ngay trên web sau khi bấm Lưu thay đổi.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2 mt-3">
+          <ImagePicker
+            label="① Ảnh banner lớn đầu trang chủ"
+            value={draft.heroImage}
+            hint="Nên dùng ảnh ngang 4:3 hoặc 16:9, rộng 1200px trở lên."
+            onChange={(v) => setDraft({ ...draft, heroImage: v })}
+          />
+          <ImagePicker
+            label="② Ảnh khối “Về Nhà Tết”"
+            value={draft.aboutImage}
+            hint="Ảnh xưởng gói quà / cảnh xếp giỏ — ảnh ngang."
+            onChange={(v) => setDraft({ ...draft, aboutImage: v })}
+          />
+          <ImagePicker
+            label="③ Ảnh ô danh mục “Giỏ quà Tết”"
+            value={draft.catGioQua}
+            onChange={(v) => setDraft({ ...draft, catGioQua: v })}
+          />
+          <ImagePicker
+            label="④ Ảnh ô danh mục “Trang trí Tết”"
+            value={draft.catTrangTri}
+            onChange={(v) => setDraft({ ...draft, catTrangTri: v })}
+          />
+          <ImagePicker
+            label="⑤ Ảnh ô danh mục “Quà tặng nhỏ”"
+            value={draft.catQuaTang}
+            onChange={(v) => setDraft({ ...draft, catQuaTang: v })}
+          />
+        </div>
+      </div>
+
       <div className="grid gap-3 md:grid-cols-2 mt-4">
         {fields.map((f) => (
           <div key={f.key as string} className={f.area ? 'md:col-span-2' : ''}>
@@ -603,6 +697,66 @@ function ShopTab({
       <button className="btn-primary mt-4" onClick={submit} disabled={busy}>
         {busy ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu thay đổi
       </button>
+    </div>
+  );
+}
+
+/* ─────────────── CHỌN ẢNH (banner / trang chủ) ─────────────── */
+function ImagePicker({
+  label, value, hint, onChange,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  onChange: (v: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  return (
+    <div className="rounded-2xl p-3" style={{ border: '1px solid var(--border-soft)', background: '#fff' }}>
+      <div className="text-ink-soft" style={{ fontSize: '0.8rem' }}>{label}</div>
+      <div className="flex gap-3 mt-2 items-center">
+        <img
+          src={assetUrl(value, 'generated/hero.jpg')}
+          alt={label}
+          className="rounded-xl object-cover shrink-0"
+          style={{ width: 96, height: 72, background: 'var(--paper-2)', border: '1px solid var(--border-soft)' }}
+        />
+        <div className="flex flex-col gap-1.5">
+          <label className="btn-ghost" style={{ cursor: busy ? 'wait' : 'pointer', padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}>
+            {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+            {busy ? 'Đang tải…' : 'Đổi ảnh'}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              disabled={busy}
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                setBusy(true);
+                setErr('');
+                try {
+                  onChange(await uploadImage(f, 1600));
+                } catch (ex) {
+                  setErr(ex instanceof Error ? ex.message : 'Không tải được ảnh');
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+          </label>
+          {value ? (
+            <button type="button" className="text-ink-faint text-left" style={{ fontSize: '0.75rem' }} onClick={() => onChange('')}>
+              Dùng lại ảnh mặc định
+            </button>
+          ) : null}
+        </div>
+      </div>
+      {hint ? <div className="text-ink-faint mt-1" style={{ fontSize: '0.7rem' }}>{hint}</div> : null}
+      {err ? <div className="text-crimson mt-1" style={{ fontSize: '0.72rem' }}>{err}</div> : null}
     </div>
   );
 }
